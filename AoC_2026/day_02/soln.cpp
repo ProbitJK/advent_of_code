@@ -3,6 +3,26 @@
 #include <string>
 #include <vector>
 
+int dist(char inst, char wp) {
+  int dist = 0, wpLoc = 0, instLoc = 0;
+  if (wp == inst) {
+    dist = 6;
+  } else {
+    char block[6] = {'r', 'o', 'y', 'g', 'b', 'v'};
+    for (int i = 0; i < 6; i++) {
+      if (wp == block[i])
+        wpLoc = i;
+      if (inst == block[i])
+        instLoc = i;
+    }
+    if (instLoc > wpLoc)
+      dist = instLoc - wpLoc;
+    else if (instLoc < wpLoc)
+      dist = 6 - (wpLoc - instLoc);
+  }
+  return dist;
+}
+
 int main(int argc, char *argv[]) {
   std::string fname = "input.txt";
   if (argc == 2) {
@@ -12,38 +32,17 @@ int main(int argc, char *argv[]) {
   std::vector<char> program;
   char instruct, block[6] = {'r', 'o', 'y', 'g', 'b', 'v'}, waypoint = 'r';
   int currSteps = 0;
-  while (inpFile.get(instruct)) {
+  while (inpFile >> instruct) {
     program.push_back(instruct);
   }
   inpFile.close();
   for (char &instruct : program) {
-    // std::cout << instruct << "\n";
-    if (instruct == waypoint) {
-      currSteps += 6;
-    } else {
-      int waypointLoc = 0;
-      for (int i = 0; i < 6; i++) {
-        if (waypoint == block[i]) {
-          waypointLoc = i;
-          break;
-        }
-      }
-      char blockNew[6];
-      for (int i = waypointLoc; i < 6; i++) {
-        blockNew[i - waypointLoc] = block[i];
-      }
-      for (int i = 0; i < waypointLoc; i++) {
-        blockNew[6 - waypointLoc + i] = block[i];
-      }
-      for (int i = 0; i < 6; i++) {
-        if (instruct == blockNew[i]) {
-          waypoint = instruct;
-          currSteps += i;
-          break;
-        }
-      }
-    }
+    std::cout << instruct << "\n";
+    currSteps += dist(instruct, waypoint);
+    waypoint = instruct;
   }
-  std::cout << currSteps << "\n";
+  std::cout << "Part 1 solution: " << currSteps << "\n";
+  waypoint = 'r';
+  currSteps = 0;
   return 0;
 }
