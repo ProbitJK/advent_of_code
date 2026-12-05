@@ -1,17 +1,25 @@
 #include <algorithm>
 #include <fstream>
 #include <iostream>
+#include <string>
 #include <vector>
 
 bool compa(std::vector<int> a, std::vector<int> b) { return a[1] > b[1]; }
 
 int main(int argc, char *argv[]) {
-  std::ifstream inpFile(argv[1]);
+  std::string fname;
+  if (argc != 2) {
+    fname = "input.txt";
+    std::cout << "Assuming filename is " << fname << "\n";
+  } else {
+    fname = argv[1];
+  }
+  std::ifstream inpFile(fname);
   if (!inpFile) {
     std::cerr << "Error opening input file\n";
     return 1;
   }
-  int idVal, prod = 1;
+  int idVal, prodP1 = 1, prodP2 = 1;
   std::vector<std::vector<int>> idListUniq;
   while (inpFile >> idVal) {
     bool exists = false;
@@ -32,9 +40,15 @@ int main(int argc, char *argv[]) {
   inpFile.close();
   std::sort(idListUniq.begin(), idListUniq.end(), compa);
   for (int i = 0; i < 3; i++) {
-    std::cout << idListUniq[i][0] << " " << idListUniq[i][1] << "\n";
-    prod *= idListUniq[i][0];
+    // std::cout << idListUniq[i][0] << " " << idListUniq[i][1] << "\n";
+    prodP1 *= idListUniq[i][0];
   }
-  std::cout << prod << "\n";
+  std::cout << "Part 1 solution: " << prodP1 << "\n";
+  size_t listSize = idListUniq.size();
+  for (size_t i = listSize-1; i > listSize - 4; i--) {
+    std::cout << idListUniq[i][0] << " " << idListUniq[i][1] << "\n";
+    prodP2 *= idListUniq[i][0];
+  }
+  std::cout << "Part 2 solution: " << prodP2 << "\n";
   return 0;
 }
